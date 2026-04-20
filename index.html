@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>MBTI人格原型 | 发现你的天赋特质</title>
+    <!-- 现代优雅字体与图标库 -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f0f5fb 0%, #e6edf6 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem 1.5rem;
+            color: #1a2c3c;
+        }
+
+        /* 主容器 - 玻璃质感 */
+        .mbti-app {
+            max-width: 860px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(2px);
+            border-radius: 2.5rem;
+            box-shadow: 0 30px 50px -20px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(166, 194, 220, 0.3);
+            overflow: hidden;
+            transition: all 0.2s ease;
+        }
+
+        /* 头部区域 */
+        .hero {
+            background: linear-gradient(105deg, #253c4e 0%, #172837 100%);
+            padding: 2rem 2rem 1.6rem;
+            text-align: center;
+            color: white;
+        }
+
+        .hero h1 {
+            font-weight: 700;
+            font-size: 2rem;
+            letter-spacing: -0.3px;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .hero h1 i {
+            font-size: 2rem;
+            color: #ffdf8c;
+        }
+
+        .hero p {
+            font-weight: 400;
+            opacity: 0.88;
+            font-size: 0.95rem;
+            max-width: 540px;
+            margin: 0 auto;
+        }
+
+        /* 进度条区域 */
+        .progress-wrapper {
+            padding: 0 2rem;
+            background: white;
+            border-bottom: 1px solid #eef2f8;
+        }
+
+        .progress-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            padding-top: 1rem;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #4c6f8c;
+        }
+
+        .progress-bar-bg {
+            background: #e3eaf2;
+            border-radius: 30px;
+            height: 8px;
+            margin: 0.6rem 0 1.2rem 0;
+            overflow: hidden;
+        }
+
+        .progress-dynamic {
+            background: linear-gradient(90deg, #5f9bd5, #2f6e9e);
+            width: 0%;
+            height: 100%;
+            border-radius: 30px;
+            transition: width 0.3s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+        }
+
+        /* 题目卡片 */
+        .quiz-area {
+            padding: 2rem 2rem 1.8rem;
+            background: #ffffff;
+        }
+
+        .question {
+            font-size: 1.65rem;
+            font-weight: 600;
+            line-height: 1.4;
+            margin-bottom: 2rem;
+            color: #1e3a4d;
+            border-left: 5px solid #5f9bd5;
+            padding-left: 1.2rem;
+        }
+
+        /* 选项列表 */
+        .choices {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-bottom: 2.2rem;
+        }
+
+        .choice-card {
+            background: #fbfdff;
+            border: 1.5px solid #e2edf7;
+            border-radius: 1.5rem;
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+        }
+
+        .choice-card:hover {
+            background: #f2f8ff;
+            border-color: #bbd4ec;
+            transform: translateX(5px);
+        }
+
+        .choice-card.selected {
+            background: #eef5fe;
+            border-color: #5f9bd5;
+            box-shadow: 0 8px 18px rgba(47, 110, 158, 0.12);
+        }
+
+        .radio-marker {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 2px solid #c2d6ea;
+            background: white;
+            margin-right: 1rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.1s;
+        }
+
+        .choice-card.selected .radio-marker {
+            border-color: #2c6e9e;
+            background: #2c6e9e;
+            box-shadow: inset 0 0 0 4px white;
+        }
+
+        .choice-text {
+            font-size: 1.05rem;
+            font-weight: 500;
+            color: #1e405b;
+            flex: 1;
+        }
+
+        /* 按钮组 */
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-top: 0.5rem;
+        }
+
+        button {
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            padding: 0.8rem 1.8rem;
+            border-radius: 3rem;
+            border: none;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 0.95rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #f0f4f9;
+            color: #2c4e6e;
+        }
+
+        .btn-primary {
+            background: #2c6e9e;
+            color: white;
+            box-shadow: 0 4px 10px rgba(44, 110, 158, 0.2);
+        }
+
+        .btn-primary:hover {
+            background: #1e577e;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 18px rgba(44, 110, 158, 0.25);
+        }
+
+        .btn-secondary:hover {
+            background: #e6edf5;
+            transform: translateY(-1px);
+        }
+
+        /* 结果展示区 */
+        .result-panel {
+            padding: 2rem;
+            background: white;
+            text-align: center;
+            border-top: 1px solid #eef2f8;
+        }
+
+        .result-card {
+            background: linear-gradient(125deg, #f4fafd, #ffffff);
+            border-radius: 2rem;
+            padding: 1.8rem 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: inset 0 1px 2px #ffffffc0, 0 10px 20px -8px rgba(0,0,0,0.08);
+        }
+
+        .mbti-badge {
+            font-size: 2.8rem;
+            font-weight: 800;
+            letter-spacing: 2px;
+            color: #1c4e6e;
+            background: #ecf3fa;
+            display: inline-block;
+            padding: 0.2rem 1.4rem;
+            border-radius: 60px;
+            margin-bottom: 1rem;
+            font-family: monospace;
+        }
+
+        .type-name {
+            font-size: 1.7rem;
+            font-weight: 700;
+            margin: 0.5rem 0;
+            color: #0a2f44;
+        }
+
+        .type-desc {
+            font-size: 1rem;
+            line-height: 1.5;
+            color: #2f5670;
+            max-width: 520px;
+            margin: 1rem auto;
+        }
+
+        .score-bars {
+            background: #eef3fa;
+            border-radius: 1.5rem;
+            padding: 0.8rem;
+            font-size: 0.8rem;
+            font-weight: 500;
+            margin: 1rem 0;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1rem;
+        }
+
+        .score-item {
+            background: white;
+            border-radius: 2rem;
+            padding: 0.2rem 0.8rem;
+            color: #1b4b6e;
+        }
+
+        .restart-button {
+            background: #eef3fa;
+            border: 1px solid #cbdde9;
+            padding: 0.75rem 2rem;
+            font-weight: 600;
+            border-radius: 3rem;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 0.5rem;
+            color: #2c6e9e;
+        }
+
+        .restart-button:hover {
+            background: #e2eaf3;
+            transform: scale(0.98);
+        }
+
+        footer {
+            text-align: center;
+            font-size: 0.7rem;
+            padding: 1rem;
+            color: #88a0b8;
+            background: #fafefe;
+            border-top: 1px solid #ecf0f5;
+        }
+
+        @media (max-width: 550px) {
+            .question { font-size: 1.3rem; }
+            .choice-text { font-size: 0.9rem; }
+            button { padding: 0.6rem 1.2rem; }
+            .hero h1 { font-size: 1.6rem; }
+            .mbti-badge { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="mbti-app" id="appRoot">
+    <div class="hero">
+        <h1>
+            <i class="fas fa-chart-line"></i> 
+            MBTI·性格光谱
+        </h1>
+        <p>深度洞察 · 12道精炼题目，探索你的思维偏好</p>
+    </div>
+    <div id="dynamicView"></div>
+    <footer>
+        <i class="fas fa-feather-alt"></i> 基于荣格心理学 | 看见独一无二的你
+    </footer>
+</div>
+
+<script>
+    // ---------- 全新精心设计12道不重复题目，涵盖四个维度，无重复内容 ----------
+    const questions = [
+        { text: "周末参加完大型派对后，你通常会感到精力充沛，而不是疲惫不堪。", dimension: "EI", left: "E", right: "I" },
+        { text: "你更信赖具体的经验和已验证的事实，而非天马行空的想象。", dimension: "SN", left: "S", right: "N" },
+        { text: "当团队发生冲突时，你倾向于用客观逻辑分析对错，而非优先安抚情绪。", dimension: "TF", left: "T", right: "F" },
+        { text: "你的办公桌或生活空间通常井然有序，物品都有固定位置。", dimension: "JP", left: "J", right: "P" },
+        { text: "比起和一群人喧闹，你更喜欢和两三个知己进行深入交谈。", dimension: "EI", left: "I", right: "E" },    // 测量内向倾向，选left为I
+        { text: "你总是好奇事物背后的原理，喜欢思考“如果……会怎样”的假设。", dimension: "SN", left: "N", right: "S" },
+        { text: "在做重要决定时，你更多考虑这件事对相关人员的感受影响，而非冰冷的数据。", dimension: "TF", left: "F", right: "T" },
+        { text: "你享受没有固定日程的假期，随性出发比提前规划更让你兴奋。", dimension: "JP", left: "P", right: "J" },
+        { text: "你经常成为聚会中活跃气氛的人，乐于认识新朋友。", dimension: "EI", left: "E", right: "I" },
+        { text: "你更倾向于选择务实、有明确回报的工作，而不是充满创新但不确定的领域。", dimension: "SN", left: "S", right: "N" },
+        { text: "你很难对违背原则的事情妥协，即使会伤害他人感情。", dimension: "TF", left: "T", right: "F" },
+        { text: "你喜欢制定长期目标并严格执行，讨厌计划被打乱的感觉。", dimension: "JP", left: "J", right: "P" }
+    ];
+
+    // 得分池
+    let dimensionScores = {
+        E:0, I:0, S:0, N:0, T:0, F:0, J:0, P:0
+    };
+    let currentIdx = 0;                      // 0-index
+    let userSelections = new Array(questions.length).fill(null);  // 存储 'left' 或 'right'
+    let testFinished = false;
+
+    const dynamicContainer = document.getElementById("dynamicView");
+
+    // 刷新总得分（根据 userSelections 重算）
+    function recalcAllScores() {
+        // 重置所有分数
+        for (let key in dimensionScores) dimensionScores[key] = 0;
+        for (let i = 0; i < userSelections.length; i++) {
+            const choice = userSelections[i];
+            if (choice === null) continue;
+            const q = questions[i];
+            const dim = q.dimension;
+            if (dim === "EI") {
+                if (choice === 'left') dimensionScores[q.left] += 1;
+                else dimensionScores[q.right] += 1;
+            } else if (dim === "SN") {
+                if (choice === 'left') dimensionScores[q.left] += 1;
+                else dimensionScores[q.right] += 1;
+            } else if (dim === "TF") {
+                if (choice === 'left') dimensionScores[q.left] += 1;
+                else dimensionScores[q.right] += 1;
+            } else if (dim === "JP") {
+                if (choice === 'left') dimensionScores[q.left] += 1;
+                else dimensionScores[q.right] += 1;
+            }
+        }
+    }
+
+    // 获取最终MBTI四个字母
+    function computeMBTI() {
+        const e = dimensionScores.E, iVal = dimensionScores.I;
+        const s = dimensionScores.S, n = dimensionScores.N;
+        const t = dimensionScores.T, f = dimensionScores.F;
+        const j = dimensionScores.J, p = dimensionScores.P;
+        
+        const ei = e >= iVal ? 'E' : 'I';
+        const sn = s >= n ? 'S' : 'N';
+        const tf = t >= f ? 'T' : 'F';
+        const jp = j >= p ? 'J' : 'P';
+        return ei + sn + tf + jp;
+    }
+
+    // 获取类型优雅名称 + 详细描述
+    function getPersonalityInfo(type) {
+        const library = {
+            "INTJ": { name: "建筑师", desc: "战略大师，独立思考，善于将灵感化为长远计划。理性且坚定，追求卓越。" },
+            "INTP": { name: "逻辑学家", desc: "好奇的思考者，热衷理论模型，喜欢解构复杂问题。创造性的哲学家。" },
+            "ENTJ": { name: "指挥官", desc: "天生的领导者，果断高效，擅长统筹资源并达成宏伟目标。" },
+            "ENTP": { name: "辩论家", desc: "头脑风暴爱好者，创新机智，通过挑战常规激发新可能。" },
+            "INFJ": { name: "提倡者", desc: "理想主义与洞察力结合，温柔而坚定，致力于让世界更美好。" },
+            "INFP": { name: "调停者", desc: "诗意善良，忠于核心价值观，善于倾听与治愈他人。" },
+            "ENFJ": { name: "主人公", desc: "热情鼓舞，擅长启发他人，极具感染力的人格魅力。" },
+            "ENFP": { name: "竞选者", desc: "自由热情，富有创造力，在人群中如火花般闪耀。" },
+            "ISTJ": { name: "物流师", desc: "务实负责，恪守规则，可靠且注重细节的守护者。" },
+            "ISFJ": { name: "守护者", desc: "无私奉献，温暖体贴，默默为身边人创造安稳。" },
+            "ESTJ": { name: "总经理", desc: "高效管理者，注重秩序与执行力，天生的实干家。" },
+            "ESFJ": { name: "执政官", desc: "社交核心，乐于助人，擅长营造和谐氛围。" },
+            "ISTP": { name: "鉴赏家", desc: "冷静务实，擅长工具与机械，享受冒险与即兴行动。" },
+            "ISFP": { name: "探险家", desc: "敏感而艺术，活在当下，用独特审美表达自我。" },
+            "ESTP": { name: "企业家", desc: "大胆务实，临场反应极快，享受挑战与刺激。" },
+            "ESFP": { name: "表演者", desc: "活力四射，热爱生活，天生的娱乐者与社交焦点。" }
+        };
+        return library[type] || { name: "探索者", desc: "充满潜力的独特个体，正在书写自己的传奇。" };
+    }
+
+    // 更新进度条显示
+    function updateProgressUI() {
+        const answered = userSelections.filter(a => a !== null).length;
+        const percent = (answered / questions.length) * 100;
+        const fillElem = document.querySelector('.progress-dynamic');
+        const textSpan = document.querySelector('.progress-count');
+        if (fillElem) fillElem.style.width = `${percent}%`;
+        if (textSpan) textSpan.innerText = `${answered}/${questions.length}`;
+    }
+
+    // 渲染当前题目
+    function renderCurrentQuestion() {
+        if (testFinished) {
+            renderResultScreen();
+            return;
+        }
+        const q = questions[currentIdx];
+        const selectedSide = userSelections[currentIdx]; // 'left' or 'right' or null
+        
+        // 根据维度及选项内容，生成人性化的选项文字（使每道题选项丰富不重复）
+        let leftOptionText = "", rightOptionText = "";
+        const dim = q.dimension;
+        // 针对不同题目内容定制更自然的描述，确保选项贴合题干且不重复
+        if (currentIdx === 0) { leftOptionText = "✅ 是的，聚会让我回血"; rightOptionText = "🌙 不是，聚会后需要独处充电"; }
+        else if (currentIdx === 1) { leftOptionText = "📌 信赖事实经验"; rightOptionText = "💡 喜欢想象可能"; }
+        else if (currentIdx === 2) { leftOptionText = "⚖️ 逻辑分析优先"; rightOptionText = "🤝 情感和谐优先"; }
+        else if (currentIdx === 3) { leftOptionText = "📚 井然有序"; rightOptionText = "🌀 灵活随性"; }
+        else if (currentIdx === 4) { leftOptionText = "🍃 偏爱深度交谈"; rightOptionText = "🎉 也爱热闹社交"; }
+        else if (currentIdx === 5) { leftOptionText = "🔮 热爱假设与原理"; rightOptionText = "📖 注重实用经验"; }
+        else if (currentIdx === 6) { leftOptionText = "❤️ 重视感受影响"; rightOptionText = "📊 数据与逻辑优先"; }
+        else if (currentIdx === 7) { leftOptionText = "🏄‍♂️ 随性出发"; rightOptionText = "🗓️ 提前规划"; }
+        else if (currentIdx === 8) { leftOptionText = "✨ 活跃气氛担当"; rightOptionText = "🌿 喜欢安静旁观"; }
+        else if (currentIdx === 9) { leftOptionText = "🏦 务实稳定路线"; rightOptionText = "🚀 创新探索领域"; }
+        else if (currentIdx === 10) { leftOptionText = "📏 原则高于人情"; rightOptionText = "💞 人情优先于原则"; }
+        else { leftOptionText = "📌 严格执行计划"; rightOptionText = "🌊 随性适应变化"; }
+        
+        // 确保左右与left/right对应正确: left对应左选项，right对应右选项
+        // 根据题目原本维度的映射（left倾向是维度第一个字母，right倾向是第二个字母）保持一致性即可，文字只是表达。
+        // 但为了精准匹配原意，我们按当前题目预设左右含义（不需要额外切换）。
+        
+        const html = `
+            <div class="progress-wrapper">
+                <div class="progress-meta">
+                    <span><i class="fas fa-spa"></i> 性格拼图</span>
+                    <span class="progress-count">0/${questions.length}</span>
+                </div>
+                <div class="progress-bar-bg">
+                    <div class="progress-dynamic"></div>
+                </div>
+            </div>
+            <div class="quiz-area">
+                <div class="question">${currentIdx+1}. ${q.text}</div>
+                <div class="choices">
+                    <div class="choice-card ${selectedSide === 'left' ? 'selected' : ''}" data-choice="left">
+                        <div class="radio-marker"></div>
+                        <div class="choice-text">${leftOptionText}</div>
+                    </div>
+                    <div class="choice-card ${selectedSide === 'right' ? 'selected' : ''}" data-choice="right">
+                        <div class="radio-marker"></div>
+                        <div class="choice-text">${rightOptionText}</div>
+                    </div>
+                </div>
+                <div class="nav-buttons">
+                    <button class="btn-secondary" id="prevQuestionBtn" ${currentIdx === 0 ? 'disabled style="opacity:0.5;cursor:not-allowed;"' : ''}><i class="fas fa-arrow-left"></i> 上一题</button>
+                    <button class="btn-primary" id="nextQuestionBtn">${currentIdx === questions.length-1 ? '✨ 完成测试 ✨' : '下一题'}</button>
+                </div>
+            </div>
+        `;
+        dynamicContainer.innerHTML = html;
+        updateProgressUI();
+        
+        // 绑定选项点击
+        document.querySelectorAll('.choice-card').forEach(card => {
+            card.addEventListener('click', () => {
+                const chosen = card.getAttribute('data-choice');
+                userSelections[currentIdx] = chosen;
+                // 重新渲染当前题目以更新高亮
+                renderCurrentQuestion();
+            });
+        });
+        
+        // 上一题
+        const prevBtn = document.getElementById('prevQuestionBtn');
+        if (prevBtn && currentIdx > 0) {
+            prevBtn.addEventListener('click', () => {
+                if (currentIdx > 0) {
+                    currentIdx--;
+                    renderCurrentQuestion();
+                }
+            });
+        }
+        // 下一题 / 完成
+        const nextBtn = document.getElementById('nextQuestionBtn');
+        if (nextBtn) {
+            nextBtn.addEventListener('click', () => {
+                if (userSelections[currentIdx] === null) {
+                    alert("请选择一个选项，更贴近你的真实内心 🌈");
+                    return;
+                }
+                if (currentIdx === questions.length - 1) {
+                    // 完成测试
+                    recalcAllScores();
+                    testFinished = true;
+                    renderResultScreen();
+                } else {
+                    currentIdx++;
+                    renderCurrentQuestion();
+                }
+            });
+        }
+    }
+    
+    // 结果展示 (漂亮详尽)
+    function renderResultScreen() {
+        recalcAllScores();  // 确保最新分数
+        const mbti = computeMBTI();
+        const info = getPersonalityInfo(mbti);
+        // 展示各个维度的分数细节
+        const scoreDetails = [
+            { left: "E", right: "I", leftVal: dimensionScores.E, rightVal: dimensionScores.I },
+            { left: "S", right: "N", leftVal: dimensionScores.S, rightVal: dimensionScores.N },
+            { left: "T", right: "F", leftVal: dimensionScores.T, rightVal: dimensionScores.F },
+            { left: "J", right: "P", leftVal: dimensionScores.J, rightVal: dimensionScores.P }
+        ];
+        const scoreHtml = scoreDetails.map(dim => 
+            `<span class="score-item">${dim.left}${dim.leftVal} · ${dim.right}${dim.rightVal}</span>`
+        ).join('');
+        
+        const resultHtml = `
+            <div class="progress-wrapper" style="border-bottom: none;"></div>
+            <div class="result-panel">
+                <div class="result-card">
+                    <div class="mbti-badge">${mbti}</div>
+                    <div class="type-name">${info.name}</div>
+                    <div class="type-desc"><i class="fas fa-star-of-life"></i> ${info.desc}</div>
+                    <div class="score-bars">
+                        ${scoreHtml}
+                    </div>
+                    <p style="font-size:0.85rem; margin-top:0.5rem; color:#537a9a;">✨ 四个维度中得分更高的一方构成了你的类型倾向</p>
+                </div>
+                <button class="restart-button" id="restartTestBtn"><i class="fas fa-undo-alt"></i> 重新探索</button>
+                <p style="margin-top:1rem; font-size:0.7rem; color:#7c9ab8;">※ MBTI揭示偏好，而非能力，每个人都是复杂而独特的存在</p>
+            </div>
+        `;
+        dynamicContainer.innerHTML = resultHtml;
+        const restartBtn = document.getElementById('restartTestBtn');
+        if (restartBtn) {
+            restartBtn.addEventListener('click', () => {
+                // 重置所有状态
+                dimensionScores = { E:0, I:0, S:0, N:0, T:0, F:0, J:0, P:0 };
+                userSelections = new Array(questions.length).fill(null);
+                currentIdx = 0;
+                testFinished = false;
+                renderCurrentQuestion();
+            });
+        }
+    }
+    
+    // 初始化
+    function init() {
+        renderCurrentQuestion();
+    }
+    init();
+</script>
+</body>
+</html>
+```
